@@ -568,39 +568,51 @@
             // TAILWIND CSS GENERATION
             // --------------------------------------------------
 
-            function generateTailwindTheme(colors) {
 
+            function generateTailwindTheme(colors) {
                 const lines = [
                     '@import "tailwindcss";',
-                    "",
-                    "@theme {"
+                    '',
+                    '@theme inline {',
                 ];
 
-                for (const [name, hex] of Object.entries(colors)) {
+                // Generate Tailwind theme references.
+                for (const name of Object.keys(colors)) {
+                    const shades = generateShades(colors[name]);
 
+                    for (const [step] of shades) {
+                        lines.push(
+                            `  --color-${name}-${step}: var(--${name}-${step});`
+                        );
+                    }
+
+                    lines.push(
+                        `  --color-${name}: var(--color-${name});`
+                    );
+                    lines.push('');
+                }
+
+                lines.push('}', '', ':root {');
+
+                // Generate actual CSS variables.
+                for (const [name, hex] of Object.entries(colors)) {
                     const shades = generateShades(hex);
 
                     for (const [step, shade] of shades) {
-
                         lines.push(
-                            `  --color-${name}-${step}: ${shade};`
+                            `  --${name}-${step}: ${shade};`
                         );
-
                     }
 
-                    // Generate the unnumbered color utility.
-
                     lines.push(
-                        `  --color-${name}: ${hex};`,
-                        ""
+                        `  --color-${name}: ${hex};`
                     );
-
+                    lines.push('');
                 }
 
-                lines.push("}");
+                lines.push('}');
 
-                return lines.join("\n");
-
+                return lines.join('\n');
             }
 
             // --------------------------------------------------
